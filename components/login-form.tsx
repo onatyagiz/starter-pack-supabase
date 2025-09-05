@@ -48,19 +48,31 @@ export function LoginForm({
   };
 
   const handleGoogleLogin = async () => {
+    console.log('Google login clicked');
+    console.log('Environment check:', {
+      supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_OR_ANON_KEY ? 'Set' : 'Not set'
+    });
+    
     const supabase = createClient();
     setIsLoading(true);
     setError(null);
 
     try {
+      console.log('Attempting OAuth sign in...');
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
           redirectTo: `${window.location.origin}/auth/callback`
         }
       });
-      if (error) throw error;
+      if (error) {
+        console.error('OAuth error:', error);
+        throw error;
+      }
+      console.log('OAuth redirect initiated');
     } catch (error: unknown) {
+      console.error('Login error:', error);
       setError(error instanceof Error ? error.message : "An error occurred");
       setIsLoading(false);
     }
